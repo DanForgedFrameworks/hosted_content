@@ -233,6 +233,8 @@ body.is-fullscreen{ padding-top:56px; }
 </style>
 <!-- r4-embed:start -->
 <style id="r4-embed-css">
+  /* contract scaled-stage rules: stop phone browsers enlarging text they take for a paragraph */
+  html, body { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   /* owner 2026-09-22: a slide that is off screen or in a hidden tab does no work */
   [data-idle="1"], [data-idle="1"] * { animation-play-state: paused !important; }
   /* owner 2026-09-23 / 2026-10-11: the in-activity zoom (script at the end of the page). Only that script sets
@@ -474,7 +476,7 @@ html.in-module .im-step.im-in{ animation:imRise .5s ease both; }
   const SUBNOTE = 'These prior-treatment categories overlap (patients could receive more than one), so they are not mutually exclusive and do not sum to the 149 patients treated in 2L+.';
 
   function esc(s){ return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
-  function fnMark(sym){ return '<button class="fn" type="button" data-fn="'+sym+'" aria-label="Footnote '+sym+'">'+sym+'</button>'; }
+  function fnMark(sym,row){ return '<button class="fn" type="button" data-fn="'+sym+'" aria-label="Footnote '+sym+(row?', '+esc(row):'')+'">'+sym+'</button>'; }
   function orrCell(o){
     const w = Math.min(100, parseFloat(o.v));
     const ci = o.ci ? '<span class="ci"> ('+esc(o.ci)+')</span>' : '';
@@ -500,7 +502,7 @@ html.in-module .im-step.im-in{ animation:imRise .5s ease both; }
   ROWS.forEach(r=>{
     const tr=document.createElement('tr'); tr.className=r.cls;
     const tag = r.cls==='comp' ? '<span class="tag">'+esc(r.tag)+'</span>' : '';
-    tr.innerHTML = '<td class="out">'+tag+esc(r.out)+(r.fn?fnMark(r.fn):'')+'</td>'+
+    tr.innerHTML = '<td class="out">'+tag+esc(r.out)+(r.fn?fnMark(r.fn,r.out):'')+'</td>'+
       '<td class="num">'+r.n+'</td>'+orrCell(r.orr)+dorCell(r.dor)+dorCell(r.pfs);
     tr.setAttribute('aria-label', ariaRow(r));
     body.appendChild(tr);
@@ -508,13 +510,13 @@ html.in-module .im-step.im-in{ animation:imRise .5s ease both; }
   // expandable parent
   const parent=document.createElement('tr'); parent.className='parent'; parent.id='subParent';
   parent.tabIndex=0; parent.setAttribute('role','button'); parent.setAttribute('aria-expanded','false'); parent.setAttribute('aria-controls','sub0 sub1 sub2');
-  parent.innerHTML='<td class="out"><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"/></svg>Tepotinib in 2L+ by prior treatment received'+fnMark('‡')+'</td>'+
+  parent.innerHTML='<td class="out"><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"/></svg>Tepotinib in 2L+ by prior treatment received'+fnMark('‡','Tepotinib in 2L+ by prior treatment received')+'</td>'+
     '<td class="num">&mdash;</td><td class="num">&mdash;</td><td class="num">&mdash;</td><td class="num">&mdash;</td>';
   body.appendChild(parent);
   const subEls=[];
   SUBROWS.forEach((r,i)=>{
     const tr=document.createElement('tr'); tr.className='sub'; tr.id='sub'+i; tr.hidden=true;
-    tr.innerHTML='<td class="out">'+esc(r.out)+(r.fn?fnMark(r.fn):'')+'</td>'+
+    tr.innerHTML='<td class="out">'+esc(r.out)+(r.fn?fnMark(r.fn,r.out):'')+'</td>'+
       '<td class="num">'+r.n+'</td>'+orrCell(r.orr)+dorCell(r.dor)+dorCell(r.pfs);
     tr.setAttribute('aria-label', ariaRow(r));
     body.appendChild(tr); subEls.push(tr);
