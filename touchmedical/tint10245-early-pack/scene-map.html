@@ -86,7 +86,7 @@ table.open td:first-child { font-weight:700; color:var(--navy); white-space:nowr
   <p>Chronic inducible urticaria (CIndU), disease awareness on touchDERMATOLOGY · Forged Frameworks for the Touch team · built on the writer's storyboard D1, 3 Dec 2026</p>
 </div></header>
 <nav class="jump" aria-label="Pages"><div class="wrap">
-  <a href="board.html">Look board</a><a class="here" href="scene-map.html" aria-current="page">Scene map</a><a href="prevalence.html">Screen 8: prevalence</a><a href="route-option-1.html">Screen 15: option 1</a><a href="route-option-2.html">Screen 15: option 2</a>
+  <a href="board.html">Mood board</a><a class="here" href="scene-map.html" aria-current="page">Scene map</a><a href="prevalence.html">Screen 8: prevalence</a><a href="route-option-1.html">Screen 15: option 1</a><a href="route-option-2.html">Screen 15: option 2</a>
 </div></nav>
 <main>
 <section id="intro">
@@ -208,7 +208,7 @@ function phText(p) { return p.final ? p.t : '<span class="ph"><span class="ptag"
   var KINDS = { read: "Read", open: "Select to find out", guess: "Guess, then see the answer", pair: "Pair or place, then check", cases: "Work through cases", step: "Step through" };
   $("#kinds").innerHTML = ["open", "guess", "pair", "cases", "step"].map(function (k) { return '<li><span class="chip k">' + KINDS[k] + '</span></li>'; }).join("");
   var OPEN = [
-    ["1", "Which look: one of the four on the look board? touchDERMATOLOGY's orange is the deck's Novartis orange.", "All", "New", "Look A on the working screens; all four can be tried."],
+    ["1", "Which look: one of the four on the mood board? touchDERMATOLOGY's orange is the deck's Novartis orange.", "All", "New", "Look A on the working screens; all four can be tried."],
     ["2", "Slide 9 is a hidden slide in the deck. Is it one of the 19?", "11", "Settled: the storyboard does not use it", "Screen 11 uses the slide 10 charts only."],
     ["3", "Slide 18 (BTK inhibition as a therapeutic target) sits close to the brief's “no pipeline” line. Is it in scope?", "19", "Settled: the storyboard includes it as screen 19", "None."],
     ["4", "Permissions: the deck's permissions cover the deck only. The figures listed against each screen, and the reprinted algorithm, need the copyright team.", "6, 7, 8, 10, 11, 15, 17, 18, 19", "Raised 26 Nov; Touch is looking up permission costs", "Drawn shapes only on the working screens."],
@@ -308,6 +308,47 @@ function phText(p) { return p.final ? p.t : '<span class="ph"><span class="ptag"
     if (b) { var n = b.dataset.pic; $("img", dlg).src = C.sbpics[n]; $("p", dlg).textContent = "Storyboard D1, screen " + n + "."; if (dlg.showModal) dlg.showModal(); }
   });
   window.__map = { SC: SC, total: total, scenes: SCENES };
+})();
+</script>
+<!-- 3 Dec (Daniel): the working screens open in a pop-up over this page, with Close, so the reviewer never
+     loses the way back; the screens themselves stay as they are, so the Visme codes are unchanged -->
+<style>
+.shot-pop { position:fixed; inset:0; z-index:1000; background:rgba(15,20,45,.78); display:flex; flex-direction:column; align-items:center; justify-content:center; padding:12px; }
+.shot-pop .pbar { display:flex; justify-content:space-between; align-items:center; gap:16px; color:#fff; margin-bottom:8px; font:600 16px/1.3 Poppins, system-ui, sans-serif; }
+.shot-pop button { min-width:44px; min-height:44px; padding:0 20px; border-radius:22px; border:2px solid #fff; background:#202A5A; color:#fff; font:600 15px Poppins, system-ui, sans-serif; cursor:pointer; }
+.shot-pop button:focus-visible { outline:3px solid #f5b400; outline-offset:2px; }
+.shot-pop iframe { border:0; display:block; background:#fff; border-radius:8px; }
+</style>
+<script>
+(function () {
+  var pop = null, last = null;
+  function size() {
+    if (!pop) return;
+    var k = Math.min((innerWidth - 24) / 1370, (innerHeight - 24 - 60) / 700, 1), f = pop.querySelector("iframe");
+    f.style.width = Math.floor(1370 * k) + "px"; f.style.height = Math.floor(700 * k) + "px";
+    pop.querySelector(".pbar").style.width = f.style.width;
+  }
+  function close() { if (!pop) return; pop.remove(); pop = null; document.body.style.overflow = ""; if (last) last.focus(); }
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest && e.target.closest("a[href]");
+    if (!a) return;
+    var h = a.getAttribute("href");
+    if (!/^(prevalence|route-option-[12])\.html/.test(h) || e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;
+    e.preventDefault(); last = a;
+    var name = a.textContent.trim();
+    pop = document.createElement("div"); pop.className = "shot-pop";
+    pop.setAttribute("role", "dialog"); pop.setAttribute("aria-modal", "true"); pop.setAttribute("aria-label", name);
+    pop.innerHTML = '<div class="pbar"><span></span><button type="button" data-close>Close</button></div><iframe></iframe>';
+    pop.querySelector(".pbar span").textContent = name;
+    var f = pop.querySelector("iframe"); f.title = name; f.src = h;
+    document.body.appendChild(pop); document.body.style.overflow = "hidden"; size();
+    pop.querySelector("[data-close]").addEventListener("click", close);
+    pop.addEventListener("click", function (ev) { if (ev.target === pop) close(); });
+    pop.querySelector("[data-close]").focus();
+  });
+  addEventListener("keydown", function (e) { if (e.key === "Escape" && pop) close(); });
+  addEventListener("resize", size);
+  window.__shotPop = { isOpen: function () { return !!pop; }, close: close };
 })();
 </script>
 </body>
